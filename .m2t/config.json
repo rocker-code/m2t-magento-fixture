@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "magento_root": "magento-2.4.9",
+  "unit": {
+    "phpunit": "phpunit.xml.dist"
+  },
+  "integration": {
+    "phpunit": "phpunit.xml.dist",
+    "install_config": "etc/install-config-mysql.php.dist"
+  },
+  "graphql": {
+    "phpunit": "phpunit_graphql.xml.dist",
+    "install_config": "config/install-config-mysql.php.dist",
+    "dump": "db/magento-2.4.9/dump.sql",
+    "env_template": ".m2t/templates/magento-2.4.9/env.php.template"
+  }
+}
