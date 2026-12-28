@@ -14,10 +14,10 @@ object `{}`. Never supply private credentials to this fixture.
 
 ## Validation
 
-The workflow runs on pushes to `ci/m2t-validation`. It deliberately stops at
-installation while `M2T_VERSION` is empty. Once a public M2T release and its
-images are approved and available anonymously, set the exact version without
-`v` in a reviewed change. Verify a positive test count, exit 0 and cleanup.
+The workflow runs on pushes to `ci/m2t-validation`. It pins the experimental
+[M2T 0.3.0-rc.4](https://github.com/rocker-code/m2t/releases/tag/v0.3.0-rc.4)
+for disposable test runners. Two fixture-only steps check the clean runner
+and record both anonymous image pulls. Expect six tests, exit 0 and cleanup.
 
 With a compatible installed CLI and a private Composer configuration, run the
 same selection from the repository root. Paths are relative to `magento-2.4.9`:
@@ -26,9 +26,10 @@ same selection from the repository root. Paths are relative to `magento-2.4.9`:
 m2t unit app/code/Magento/Store/Test/Unit/App/Config/Source/InitialConfigSourceTest.php
 ```
 
-The following selections are negative controls. Run each separately, preserving
-the unit step's `--junit` option and exit handling. Restore the passing
-selection after validation.
+The separate [negative controls](.github/workflows/m2t-negative.yml) run only
+when that workflow file changes on the protected branch. Each matrix job runs
+on a fresh VM and **should fail**. Verify the failing step, exact exit and
+successful cleanup. The normal unit workflow keeps its passing selection.
 
 | Selection | Expected CLI exit |
 | --- | --- |
@@ -36,9 +37,8 @@ selection after validation.
 | `dev/tests/unit/M2tValidation/OutcomeTest.php --filter testSkipped` | 64 |
 | `dev/tests/unit/M2tValidation/OutcomeTest.php --filter MissingTest94` | 64 |
 
-To check the missing-secret path, omit the secret binding in a separate
-reviewed run. Credential setup must fail before PHPUnit. Check that cleanup
-ran after each failure. Keep raw logs and reports private.
+The `missing-secret` job supplies an empty value to the credential step.
+Setup must exit 1 before PHPUnit. Keep raw logs and reports private.
 
 See the Magento [OSL](magento-2.4.9/LICENSE.txt) and [AFL](magento-2.4.9/LICENSE_AFL.txt)
 licenses and the [M2T template license](.m2t/LICENSE).
